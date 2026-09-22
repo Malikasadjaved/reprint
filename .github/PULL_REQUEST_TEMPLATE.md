@@ -19,7 +19,7 @@ back out. There's a console snippet in CONTRIBUTING.md. Paste what came out:
 
 ## Checklist
 
-- [ ] Both modes still work — an overlay export and a duplex split
+- [ ] Every tool I touched works end to end — and so do the ones sharing code with it in `core.js`
 - [ ] Tried an odd **and** an even page count
 - [ ] Tried a page size other than A4
 - [ ] Works at phone width

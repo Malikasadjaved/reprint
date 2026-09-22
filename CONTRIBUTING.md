@@ -24,9 +24,11 @@ them there was another way. Plain language, no jargon, and the safe path should 
 "Find the blank area for me" beats an accurate but intimidating control panel.
 
 **3. No build step.**
-`index.html` is the whole application. You open it and it runs — from a USB stick, from a locked-down
-office machine, from a folder with no internet. That property is worth more than the convenience of a
-bundler, so please don't add one, and please don't add a dependency that requires one.
+The folder is the whole application. You open `index.html` and it runs — from a USB stick, from a
+locked-down office machine, from a folder with no internet. That property is worth more than the
+convenience of a bundler, so please don't add one, and please don't add a dependency that requires
+one. It's also why the scripts in `js/` are plain scripts, not ES modules: browsers refuse to load
+modules from `file://`.
 
 **4. Wrong output is worse than no output.**
 A misplaced overlay wastes one sheet. A duplex ordering bug wastes two hundred and isn't noticed
@@ -42,7 +44,12 @@ cd reprint
 ```
 
 Then open `index.html` in a browser. That's the entire setup — no `npm install`, no dev server, no
-watcher. Edit the file, reload the page.
+watcher. Edit a file, reload the page.
+
+Where things live: `js/core.js` holds everything shared — file loading, plain-language error
+messages, page rendering, the ZIP writer, image metadata. Each tool is one file in `js/` that
+exposes itself on `window.Reprint` (so `Reprint.organize`, `Reprint.crop` and so on are reachable
+from the console for testing). Markup for every tool is in `index.html`, styling in `css/app.css`.
 
 If you prefer serving it over HTTP:
 
@@ -93,13 +100,24 @@ For placement, the equivalent check is to replay the transform matrices out of t
 `page.getOperatorList()` and confirm the drawn content's bounding box matches the millimetres you
 asked for. This is how the four rotation cases were verified; do the same if you touch `anchor()`.
 
+The same principle, for the other tools — test what the user would see, not your own arithmetic:
+
+- **Crop:** draw coloured markers, find where one appears in the on-screen preview, crop there, then
+  render the output and count pixels. It must contain that marker and none of the others. Do this on
+  pages with `/Rotate` 0, 90, 180 and 270 — rotated pages are where cropping goes wrong.
+- **Remove white background:** render the page, run it through, encode the PNG, decode it again, lay
+  it on white, and compare with the original render. The difference should be 0.
+- **Compress:** check the text is still extractable afterwards, and compare renders before and after.
+- **Anything that writes a file format** (ZIP, PNG or JPEG metadata): check it with an independent
+  reader — Python's `zipfile` or Pillow — not with your own parser.
+
 ### Before you open a pull request
 
-- [ ] Both modes still work: overlay export, and a duplex split.
+- [ ] Every tool you touched still works end to end, and so do any that share code with it in `core.js`.
 - [ ] Odd **and** even page counts, in both re-feed orders.
-- [ ] A page that is not A4 — Letter, or something small like A6.
+- [ ] A page that is not A4 — Letter, or something small like A6 — and a page with a `/Rotate` flag.
 - [ ] Blank-area detection on a coloured or scanned page, not only a white one.
-- [ ] The page still works at phone width.
+- [ ] The page doesn't scroll sideways at phone width (375 px).
 - [ ] Light **and** dark mode.
 - [ ] No new network requests, and no new dependencies.
 
