@@ -6,7 +6,7 @@
 :root{
   /* paper and ink */
   --bg:#f4f4f1; --bg-2:#eceae5; --panel:#fff; --panel-2:#faf9f7;
-  --ink:#15171c; --ink-2:#5c6370; --ink-3:#848b98;
+  --ink:#15171c; --ink-2:#5c6370; --ink-3:#646b76;
   --line:#e3e2dd; --line-2:#d2d1ca;
   /* one accent, used for actions and focus */
   --accent:#2c6a4b; --accent-2:#22543b; --accent-ink:#fff;
@@ -28,7 +28,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#101215; --bg-2:#15181c; --panel:#1a1d22; --panel-2:#1f2229;
-    --ink:#eceae6; --ink-2:#a2a9b4; --ink-3:#7c838f;
+    --ink:#eceae6; --ink-2:#a2a9b4; --ink-3:#8d94a0;
     --line:#282c33; --line-2:#363b44;
     --accent:#59b183; --accent-2:#6cc294; --accent-ink:#08150e;
     --accent-soft:#17301f; --accent-line:#2c5a3e;
@@ -43,7 +43,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#101215; --bg-2:#15181c; --panel:#1a1d22; --panel-2:#1f2229;
-  --ink:#eceae6; --ink-2:#a2a9b4; --ink-3:#7c838f;
+  --ink:#eceae6; --ink-2:#a2a9b4; --ink-3:#8d94a0;
   --line:#282c33; --line-2:#363b44;
   --accent:#59b183; --accent-2:#6cc294; --accent-ink:#08150e;
   --accent-soft:#17301f; --accent-line:#2c5a3e;
@@ -80,7 +80,7 @@ body{
 
 /* ───────────────────────── header ───────────────────────── */
 .head{position:sticky;top:0;z-index:50;background:var(--bg);   /* fallback first */
-  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  background:color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .head-in{display:flex;align-items:center;gap:var(--s4);height:var(--head-h)}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:0 0 auto}
@@ -91,38 +91,116 @@ body{
 .brand span{color:var(--ink-3);font-size:13px;display:none}
 @media (min-width:1080px){.brand span{display:inline}}
 
-.toolbar-nav{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-  scroll-snap-type:x proximity;padding:4px 2px;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-.toolbar-nav::-webkit-scrollbar{display:none}
-.toolbar-nav a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;scroll-snap-align:start;
-  font-size:13.5px;color:var(--ink-2);text-decoration:none;padding:7px 12px;border-radius:var(--pill);
+/* Grouped dropdowns, not a scrolling pill list — a flat list of 10 tools never
+   fits a real laptop width (it needed ~1150px; most laptops are ~1280px but the
+   header also carries a brand and a theme button). Four groups plus "All tools"
+   fits comfortably down to ~760px; below that the whole nav becomes one menu
+   button (see .menuBtn / .mobileMenu) so nothing is ever clipped or force-scrolled. */
+.toolbar-nav{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
+@media (max-width:759px){.toolbar-nav{display:none}}
+.ico{width:16px;height:16px;flex:0 0 auto;opacity:.8}
+
+.navhome{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13.5px;
+  color:var(--ink-2);text-decoration:none;padding:7px 12px;border-radius:var(--pill);
   border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
-.toolbar-nav a:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
-.toolbar-nav a.active{background:var(--accent);color:var(--accent-ink);font-weight:600;border-color:var(--accent)}
-.toolbar-nav a.active .ico{opacity:1}
-.toolbar-nav .sep{width:1px;flex:0 0 auto;background:var(--line);margin:6px 4px}
-.ico{width:17px;height:17px;flex:0 0 auto;opacity:.75}
+.navhome:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.navhome.active{background:var(--accent);color:var(--accent-ink);font-weight:600;border-color:var(--accent)}
+.navhome.active .ico{opacity:1}
+
+.navgroup{position:relative}
+.navgroup>button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font:inherit;
+  font-size:13.5px;color:var(--ink-2);background:transparent;cursor:pointer;padding:7px 10px 7px 12px;
+  border-radius:var(--pill);border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.navgroup>button:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.navgroup.active>button{background:var(--accent);color:var(--accent-ink);font-weight:600;border-color:var(--accent)}
+.navgroup.active>button .ico{opacity:1}
+.navgroup .chev{width:12px;height:12px;opacity:.6;transition:transform .15s}
+.navgroup.open>button .chev{transform:rotate(180deg)}
+.navpanel{position:absolute;top:calc(100% + 8px);left:0;min-width:232px;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-3);padding:6px;
+  display:none;flex-direction:column;gap:1px;z-index:60}
+.navgroup.open .navpanel{display:flex}
+.navpanel a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-sm);
+  color:var(--ink);text-decoration:none;font-size:13.5px;white-space:nowrap}
+.navpanel a:hover{background:var(--bg-2)}
+.navpanel a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.navpanel a svg{width:16px;height:16px;color:var(--ink-3);flex:0 0 auto}
+.navpanel a.active svg{color:var(--accent)}
+
+.menuBtn{display:none;flex:0 0 auto;align-items:center;justify-content:center;width:36px;height:36px;
+  border-radius:var(--pill);border:1px solid var(--line);background:var(--panel);color:var(--ink-2);
+  cursor:pointer;margin-left:auto}
+.menuBtn:hover{color:var(--ink);border-color:var(--line-2)}
+.menuBtn svg{width:18px;height:18px}
+@media (max-width:759px){.menuBtn{display:flex}}
+
+/* the sticky header (position:sticky) still establishes a containing block for an
+   absolutely positioned child, so this spans the full header width beneath it */
+.mobileMenu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--panel);
+  border-bottom:1px solid var(--line);box-shadow:var(--sh-3);max-height:calc(100vh - var(--head-h));
+  overflow-y:auto;padding:var(--s3) var(--s5) var(--s6)}
+.mobileMenu.open{display:block}
+.mobileMenu .navhome{display:flex;padding:11px 8px;margin-bottom:var(--s2);font-size:14.5px;
+  border:1px solid var(--line);border-radius:var(--r-sm)}
+.mobileMenu .mgroup{margin-top:var(--s4)}
+.mobileMenu .mgroup h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-3);margin:0 0 4px;padding:0 8px}
+.mobileMenu a{display:flex;align-items:center;gap:11px;padding:11px 8px;color:var(--ink);
+  text-decoration:none;font-size:14.5px;border-bottom:1px solid var(--line)}
+.mobileMenu .mgroup a:last-child{border-bottom:none}
+.mobileMenu a svg{width:18px;height:18px;color:var(--ink-3);flex:0 0 auto}
+/* :not(.navhome) — the "All tools" link carries its own .navhome.active style
+   (solid accent background, accent-ink text); without this exclusion the two
+   active rules collide and paint accent-on-accent, making its label vanish */
+.mobileMenu a.active:not(.navhome){color:var(--accent);font-weight:600}
+.mobileMenu a.active:not(.navhome) svg{color:var(--accent)}
+
 .theme{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--pill);
   border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
 .theme:hover{color:var(--ink);border-color:var(--line-2)}
 .theme svg{width:17px;height:17px}
 
 /* ───────────────────────── home ───────────────────────── */
-.hero{padding:var(--s8) 0 var(--s6);max-width:44rem}
+.hero{padding:var(--s8) 0 var(--s6);max-width:64rem}
+.hero-top{display:flex;gap:var(--s7);align-items:center}
+.hero-text{flex:1 1 380px;max-width:44rem}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.02em;
   color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
   padding:5px 12px;border-radius:var(--pill)}
 .hero h1{font-size:clamp(32px,5.2vw,50px);line-height:1.06;letter-spacing:-.03em;margin:var(--s4) 0 var(--s3)}
 .hero p{font-size:clamp(16px,2vw,18.5px);line-height:1.5;color:var(--ink-2);margin:0 0 var(--s5);max-width:38rem}
 .hero .cta{display:flex;gap:var(--s3);flex-wrap:wrap}
+/* the illustration is a bonus on real estate that's otherwise empty on a wide
+   screen — it earns nothing on a phone, so it's simply not shown there rather
+   than fighting for space with the actual controls */
+.hero-art{flex:0 0 auto;width:230px;display:none;text-align:center}
+@media (min-width:860px){.hero-art{display:block}}
+.hero-svg{width:100%;height:auto;filter:drop-shadow(0 10px 24px rgba(18,20,25,.12))}
+.hero-art-cap{margin:var(--s3) 0 0;font-size:12.5px;color:var(--ink-3)}
+
 .promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:var(--s5);
   margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
 .promise{display:flex;gap:10px;align-items:flex-start}
 .promise svg{width:19px;height:19px;color:var(--accent);flex:0 0 auto;margin-top:2px}
 .promise b{display:block;font-size:14px}
 .promise span{font-size:13px;color:var(--ink-2)}
+
+.trust{margin-top:var(--s5);padding:var(--s4) var(--s5);border-radius:var(--r);
+  background:var(--accent-soft);border:1px solid var(--accent-line)}
+.trust b{display:block;font-size:14.5px;margin-bottom:4px}
+.trust p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.trust a{color:var(--accent);font-weight:600}
+
+/* phones: three full promise blocks plus the illustration cost real scroll
+   distance before the first tool appears — condense to one line each */
+@media (max-width:640px){
+  .hero{padding-top:var(--s6);padding-bottom:var(--s4)}
+  .promises{grid-template-columns:1fr;gap:10px;margin-top:var(--s5);padding-top:var(--s4)}
+  .promise{align-items:center}
+  .promise span{display:none}
+  .trust{margin-top:var(--s4);padding:var(--s3) var(--s4)}
+  .trust p{font-size:13px}
+}
 
 .group{margin-top:var(--s7)}
 .group-head{display:flex;align-items:baseline;gap:var(--s3);margin-bottom:var(--s4)}
@@ -162,8 +240,12 @@ body{
 }
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);
-  box-shadow:var(--sh-1)}
+  box-shadow:var(--sh-1);transition:opacity .2s}
 .card + .card{margin-top:var(--s4)}
+/* a card whose controls don't do anything yet (its file isn't loaded) — dimmed and
+   inert (no click, no keyboard focus) rather than fully hidden, so the shape of the
+   tool stays visible and nothing looks broken or missing */
+.card[inert]{opacity:.5}
 .card h2{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:650;letter-spacing:-.005em;
   color:var(--ink);margin:0 0 var(--s4);text-transform:none}
 .step{width:22px;height:22px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent);
@@ -210,6 +292,12 @@ button.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
 button.big{padding:12px 18px;font-size:15px;border-radius:var(--r)}
 button.wide{width:100%;justify-content:center}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.busy{color:transparent!important;pointer-events:none;position:relative;opacity:.85}
+button.busy::after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;
+  margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--ink);border-top-color:transparent;
+  animation:spin .7s linear infinite}
+button.primary.busy::after{border-color:var(--accent-ink);border-top-color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
 button.icon{padding:5px 9px;font-size:12.5px;font-weight:500;border-radius:6px}
 /* links that look like buttons (a button inside a link is invalid HTML) */
 .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;font-weight:550;
@@ -224,6 +312,8 @@ button.icon{padding:5px 9px;font-size:12.5px;font-weight:500;border-radius:6px}
 
 /* ───────────────────────── messages ───────────────────────── */
 .note{font-size:12.5px;color:var(--ink-2);margin-top:var(--s3);line-height:1.5}
+.note.ok{color:var(--accent);font-weight:600}
+.note.warn{color:var(--warn);font-weight:500}
 .note.err{color:var(--err);font-weight:500}
 .warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line);border-radius:var(--r-sm);
   padding:10px 12px;font-size:12.5px;margin-top:var(--s3);line-height:1.5}
@@ -251,6 +341,17 @@ details p,details li{font-size:13.5px;color:var(--ink-2)}
 /* ───────────────────────── page preview ───────────────────────── */
 .stage{position:relative;overflow:auto;background:var(--bg-2);border:1px solid var(--line);
   border-radius:var(--r);padding:var(--s5);display:flex;justify-content:center;min-height:340px}
+/* empty state: hide the (otherwise blank white) sheet and centre a hint instead,
+   so an untouched tool doesn't look like something went wrong. Toggled by a class
+   (".empty" on the .stage), not :has(), so it works the same in every browser and
+   there is exactly one thing controlling it. */
+/* ink-2, not ink-3: sat against --bg-2 (the .stage's own background, a touch
+   darker than the page background ink-3 is calibrated against) ink-3 falls just
+   under 4.5:1 */
+.stage-hint{display:none;position:absolute;inset:0;margin:auto;align-items:center;justify-content:center;
+  text-align:center;color:var(--ink-2);font-size:13.5px;line-height:1.5;max-width:19rem;padding:var(--s4)}
+.stage.empty .sheet{visibility:hidden}
+.stage.empty .stage-hint{display:flex}
 .sheet{position:relative;box-shadow:var(--sh-3);background:#fff;flex:0 0 auto}
 .sheet canvas{display:block}
 #grid{position:absolute;inset:0;pointer-events:none}
@@ -269,7 +370,7 @@ details p,details li{font-size:13.5px;color:var(--ink-2)}
 .pager{display:flex;gap:var(--s3);align-items:center;justify-content:center;margin-top:var(--s4);
   font-size:13.5px;color:var(--ink-2);flex-wrap:wrap}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:var(--s3)}
-.presets button{padding:7px 4px;font-size:12px;font-weight:500}
+.presets button{padding:7px 4px;font-size:13px;font-weight:500}
 
 /* ───────────────────────── lists and thumbnails ───────────────────────── */
 .filelist{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -293,8 +394,8 @@ details p,details li{font-size:13.5px;color:var(--ink-2)}
 .thumb canvas,.thumb .blank{display:block;margin:0 auto;box-shadow:var(--sh-1);background:#fff;max-width:100%;
   border:1px solid var(--line)}
 .thumb .blank{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:11px}
-.thumb .pn{font-size:12px;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
-.thumb .tag{font-size:10.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb .pn{font-size:13px;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.thumb .tag{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ───────────────────────── transparency preview ───────────────────────── */
 .checker{background-color:#fff;

@@ -243,7 +243,7 @@ $("crGo").addEventListener("click", () => runJob($("crGo"), $("crStatus"), async
       n++;
     });
     download(await doc.save(), cr.name + " - cropped.pdf");
-    say("Cropped " + n + " page" + (n === 1 ? "" : "s") + ".");
+    say("Cropped " + n + " page" + (n === 1 ? "" : "s") + ".", "ok");
   } else {
     const r = fitted(rect(), 0);
     const x = Math.round(r.x), y = Math.round(r.y), w = Math.round(r.w), h = Math.round(r.h);
@@ -251,7 +251,7 @@ $("crGo").addEventListener("click", () => runJob($("crGo"), $("crStatus"), async
     c.getContext("2d").drawImage(cr.img, x, y, w, h, 0, 0, w, h);
     const ext = cr.imgType === "image/jpeg" ? "jpg" : "png";
     download(await canvasBytes(c, cr.imgType, 0.95), cr.name + " - cropped." + ext, cr.imgType);
-    say("Cropped to " + w + " × " + h + " pixels.");
+    say("Cropped to " + w + " × " + h + " pixels.", "ok");
   }
 }));
 

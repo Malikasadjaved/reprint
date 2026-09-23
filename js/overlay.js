@@ -36,6 +36,7 @@ $("baseFile").addEventListener("change", async e => {
     state.placements = state.pageSizes.map(() => null);
     state.cur = 0; state.candidates = null;
     status("");
+    $("ovStage").classList.remove("empty");
     await renderPage();
     ready();
   } catch (err) { status(friendly(err, f.name), true); }
@@ -77,7 +78,16 @@ $("ovFile").addEventListener("change", async e => {
 function ready(){
   const ok = state.baseBytes && state.ovBytes;
   $("export").disabled = !ok;
+  $("export").textContent = ok ? "Download merged PDF"
+    : !state.baseBytes ? "Choose both files first" : "Choose what to add, above";
   $("ruler").disabled = !state.baseBytes;
+  $("ruler").textContent = state.baseBytes ? "Download alignment test sheet" : "Choose the base page first";
+  // dimmed (CSS reacts to the [inert] attribute) and non-interactive until both
+  // files are in — a section full of controls that don't do anything yet reads
+  // as broken, not as "not ready". inert blocks keyboard activation too, which
+  // pointer-events:none alone would not.
+  $("placementCard").inert = !ok;
+  $("tuningCard").inert = !ok;
   if (ok) { ensurePlacement(); drawBox(); }
 }
 
@@ -551,9 +561,9 @@ $("export").addEventListener("click", () => runJob($("export"), $("status"), asy
     }
     count++;
   }
-  if (!count) { say("Nothing placed — tick “Add content to this page”."); return; }
+  if (!count) { say("Nothing placed — tick “Add content to this page”.", "warn"); return; }
   download(await out.save(), (state.baseName || "reprint") + " - merged.pdf");
-  say("Done — content placed on " + count + " page(s).");
+  say("Done — content placed on " + count + " page(s).", "ok");
 }));
 
 $("ruler").addEventListener("click", () => runJob($("ruler"), $("status"), async say => {
@@ -574,7 +584,7 @@ $("ruler").addEventListener("click", () => runJob($("ruler"), $("status"), async
     }
   }
   download(await out.save(), "reprint-alignment-sheet.pdf");
-  say("Alignment sheet downloaded. Numbers are millimetres from the bottom-left corner.");
+  say("Alignment sheet downloaded. Numbers are millimetres from the bottom-left corner.", "ok");
 }));
 
 let rt = null;
@@ -584,6 +594,8 @@ window.addEventListener("resize", () => {
 });
 // a hidden section has no width, so redraw when the tool is shown
 window.addEventListener("reprint:tool", e => { if (e.detail === "overlay" && state.baseDoc) renderPage(); });
+
+ready();      // sets the "choose a file" button text and inert state on load, like every other tool's refresh()
 
 Reprint.overlay = { state, renderPage, inkGrid, findBlankAreas, anchor, syncFields };
 })();

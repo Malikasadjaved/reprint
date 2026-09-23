@@ -17,9 +17,10 @@ $("dxFile").addEventListener("change", async e => {
       dx.pages + " page(s) → " + sheets + " sheet(s) of paper" +
       (dx.pages % 2 ? ", and the back of the last sheet stays blank." : ".");
     $("dxGo").disabled = false;
+    $("dxGo").textContent = "Split into front and back files";
   } catch (err) {
     $("dxInfo").textContent = friendly(err, f.name); $("dxInfo").classList.add("err");
-    $("dxGo").disabled = true;
+    $("dxGo").disabled = true; $("dxGo").textContent = "Choose a PDF first";
   }
 });
 
@@ -75,7 +76,7 @@ $("dxGo").addEventListener("click", () => runJob($("dxGo"), $("dxStatus"), async
 
   say("Ready. Print the FRONTS file, put the stack back in flipped over, then print the BACKS file. " +
       sheets + " sheet(s), " + ($("dxOrder").value === "reverse" ? "backs reversed" : "backs in order") +
-      ", " + (flip180 ? "turned 180° for short-edge flipping." : "upright for long-edge flipping."));
+      ", " + (flip180 ? "turned 180° for short-edge flipping." : "upright for long-edge flipping."), "ok");
 }));
 
 $("dxTest").addEventListener("click", () => runJob($("dxTest"), $("dxStatus"), async say => {
@@ -108,7 +109,7 @@ $("dxTest").addEventListener("click", () => runJob($("dxTest"), $("dxStatus"), a
   });
 
   download(await doc.save(), "reprint-feed-test.pdf");
-  say("Feed test downloaded. Print page 1 only, re-feed that sheet, then print page 2 only.");
+  say("Feed test downloaded. Print page 1 only, re-feed that sheet, then print page 2 only.", "ok");
 }));
 
 function wrap(page, text, font, size, x, y, maxW, color){

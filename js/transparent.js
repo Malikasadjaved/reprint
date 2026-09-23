@@ -29,9 +29,12 @@ $("tpFile").addEventListener("change", async e => {
     $("tpInfo").textContent = tp.kind === "pdf"
       ? tp.pages + " page" + (tp.pages === 1 ? "" : "s")
       : tp.img.naturalWidth + " × " + tp.img.naturalHeight + " pixels";
-    $("tpGo").disabled = false;
+    $("tpGo").disabled = false; $("tpGo").textContent = "Download transparent PNG";
     await preview();
-  } catch (err) { st.textContent = friendly(err, f.name); st.classList.add("err"); $("tpGo").disabled = true; }
+  } catch (err) {
+    st.textContent = friendly(err, f.name); st.classList.add("err");
+    $("tpGo").disabled = true; $("tpGo").textContent = "Choose a file first";
+  }
 });
 
 /* ---------------------------- the core operation ---------------------------- */
@@ -157,7 +160,7 @@ $("tpGo").addEventListener("click", () => runJob($("tpGo"), $("tpStatus"), async
   if (tp.kind === "pdf") msg += " Resolution: " + smallest + " dpi" +
     (smallest < dpi ? " (the page was too large for this device at " + dpi + ")" : "") + ".";
   if (blank.length) msg += " Skipped blank page" + (blank.length > 1 ? "s " : " ") + blank.join(", ") + ".";
-  say(msg);
+  say(msg, "ok");
 }));
 
 Reprint.transparent = { tp, whiteToAlpha, inkBounds, processed };

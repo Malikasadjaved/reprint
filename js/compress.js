@@ -29,8 +29,11 @@ $("cpFile").addEventListener("change", async e => {
     const doc = await loadPdf(bytes, f.name);
     cp.bytes = bytes; cp.name = baseName(f.name); cp.size = f.size;
     $("cpInfo").textContent = doc.getPageCount() + " pages · " + fmtBytes(f.size);
-    $("cpGo").disabled = false;
-  } catch (err) { st.textContent = friendly(err, f.name); st.classList.add("err"); $("cpGo").disabled = true; }
+    $("cpGo").disabled = false; $("cpGo").textContent = "Compress";
+  } catch (err) {
+    st.textContent = friendly(err, f.name); st.classList.add("err");
+    $("cpGo").disabled = true; $("cpGo").textContent = "Choose a PDF first";
+  }
 });
 $("cpRaster").addEventListener("change", () => { $("cpRasterWarn").hidden = !$("cpRaster").checked; });
 

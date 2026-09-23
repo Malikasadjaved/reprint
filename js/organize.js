@@ -49,8 +49,9 @@ $("orgInsertFile").addEventListener("change", async e => {
     pages.forEach(p => { p.sel = false; });
     added.forEach(p => { p.sel = true; });          // show the user what just arrived
     pages.splice(at, 0, ...added);
-    st.textContent = "Added " + added.length + " page" + (added.length === 1 ? "" : "s") +
+    st.textContent = "✓ Added " + added.length + " page" + (added.length === 1 ? "" : "s") +
       " from “" + f.name + "”. They're selected, so you can move them.";
+    st.className = "note ok";
     refresh();
   } catch (err) { st.textContent = friendly(err, f.name); st.classList.add("err"); }
 });
@@ -148,10 +149,10 @@ $("orgAll").addEventListener("click", () => { const all = pages.every(p => p.sel
 
 $("orgDelete").addEventListener("click", () => {
   const keep = pages.filter(p => !p.sel);
-  if (!keep.length) { orgSay("A PDF needs at least one page — leave one unselected.", true); return; }
+  if (!keep.length) { orgSay("A PDF needs at least one page — leave one unselected.", "warn"); return; }
   const n = pages.length - keep.length;
   pages = keep; anchorIdx = null;
-  orgSay("Removed " + n + " page" + (n === 1 ? "" : "s") + ". Nothing is saved until you download.");
+  orgSay("Removed " + n + " page" + (n === 1 ? "" : "s") + ". Nothing is saved until you download.", "ok");
   refresh();
 });
 
@@ -173,7 +174,7 @@ $("orgBlank").addEventListener("click", () => {
   const ref = pages[at - 1] || pages[at];
   const d = ref ? shown(ref) : { w: 595.28, h: 841.89 };   // same size as its neighbour
   pages.splice(at, 0, { id: nextId++, src: -1, index: -1, rot: 0, w: d.w, h: d.h, sel: false });
-  orgSay("Blank page added as page " + (at + 1) + ".");
+  orgSay("Blank page added as page " + (at + 1) + ".", "ok");
   refresh();
 });
 
@@ -225,14 +226,14 @@ $("orgSaveRange").addEventListener("click", () => runJob($("orgSaveRange"), $("o
   say("Building…");
   const bytes = await build(idx.map(i => pages[i]));
   download(bytes, docName() + " - pages " + describe(idx).replace(/, /g, ",") + ".pdf");
-  say("Saved " + idx.length + " page" + (idx.length === 1 ? "" : "s") + " (" + describe(idx) + ") as a new PDF.");
+  say("Saved " + idx.length + " page" + (idx.length === 1 ? "" : "s") + " (" + describe(idx) + ") as a new PDF.", "ok");
 }));
 
 $("orgSaveSel").addEventListener("click", () => runJob($("orgSaveSel"), $("orgStatus"), async say => {
   const idx = pages.map((p, i) => (p.sel ? i : -1)).filter(i => i >= 0);
   say("Building…");
   download(await build(idx.map(i => pages[i])), docName() + " - selected pages.pdf");
-  say("Saved the " + idx.length + " selected page" + (idx.length === 1 ? "" : "s") + " (" + describe(idx) + ") as a new PDF.");
+  say("Saved the " + idx.length + " selected page" + (idx.length === 1 ? "" : "s") + " (" + describe(idx) + ") as a new PDF.", "ok");
 }));
 
 $("orgSplit").addEventListener("click", () => runJob($("orgSplit"), $("orgStatus"), async say => {
@@ -245,7 +246,7 @@ $("orgSplit").addEventListener("click", () => runJob($("orgSplit"), $("orgStatus
   }
   downloadFiles(files, docName() + " - every page.zip");
   say(pages.length === 1 ? "Saved the page as its own PDF."
-                         : "Saved " + pages.length + " separate PDFs, one per page, in a ZIP file.");
+                         : "Saved " + pages.length + " separate PDFs, one per page, in a ZIP file.", "ok");
 }));
 
 $("orgSaveAll").addEventListener("click", () => runJob($("orgSaveAll"), $("orgStatus"), async say => {
@@ -253,10 +254,10 @@ $("orgSaveAll").addEventListener("click", () => runJob($("orgSaveAll"), $("orgSt
   say("Building…");
   const bytes = await build(pages);
   download(bytes, docName() + " - edited.pdf");
-  say("Saved all " + pages.length + " pages, " + fmtBytes(bytes.length) + ".");
+  say("Saved all " + pages.length + " pages, " + fmtBytes(bytes.length) + ".", "ok");
 }));
 
-function orgSay(t, isErr){ const el = $("orgStatus"); el.textContent = t; el.classList.toggle("err", !!isErr); }
+function orgSay(t, kind){ const el = $("orgStatus"); el.textContent = t; el.className = "note" + (kind ? " " + kind : ""); }
 
 refresh();
 Reprint.organize = { get pages(){ return pages; }, sources, build, refresh, select };

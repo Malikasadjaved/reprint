@@ -15,8 +15,11 @@ $("p2iFile").addEventListener("change", async e => {
     p2i.pdf = await openPdf(p2i.bytes, f.name);
     p2i.name = baseName(f.name); p2i.pages = p2i.pdf.numPages;
     $("p2iInfo").textContent = p2i.pages + " page" + (p2i.pages === 1 ? "" : "s") + " · " + fmtBytes(f.size);
-    $("p2iGo").disabled = false;
-  } catch (err) { st.textContent = friendly(err, f.name); st.classList.add("err"); $("p2iGo").disabled = true; }
+    $("p2iGo").disabled = false; $("p2iGo").textContent = "Convert to images";
+  } catch (err) {
+    st.textContent = friendly(err, f.name); st.classList.add("err");
+    $("p2iGo").disabled = true; $("p2iGo").textContent = "Choose a PDF first";
+  }
 });
 $("p2iFormat").addEventListener("change", () => { $("p2iQualityRow").hidden = $("p2iFormat").value !== "jpg"; });
 
@@ -43,7 +46,7 @@ $("p2iGo").addEventListener("click", () => runJob($("p2iGo"), $("p2iStatus"), as
   downloadFiles(files, p2i.name + " - " + (png ? "PNG" : "JPG") + " images.zip");
   say((files.length === 1 ? "Saved 1 image" : "Saved " + files.length + " images in a ZIP file") +
       (smallest < dpi ? ". Some pages were too large for this device at " + dpi + " dpi, so they were made at " +
-                        smallest + " dpi instead." : "."));
+                        smallest + " dpi instead." : "."), "ok");
 }));
 
 /* ============================ JPG / PNG -> PDF ============================ */
@@ -131,7 +134,7 @@ $("i2pGo").addEventListener("click", () => runJob($("i2pGo"), $("i2pStatus"), as
   const bytes = await out.save({ useObjectStreams: true });
   download(bytes, (imgs.length === 1 ? baseName(imgs[0].name) : "images") + ".pdf");
   say("Done — " + imgs.length + " page" + (imgs.length === 1 ? "" : "s") + ", " + fmtBytes(bytes.length) + "." +
-      (lossless === imgs.length ? " Every JPG and PNG went in untouched, at full quality." : ""));
+      (lossless === imgs.length ? " Every JPG and PNG went in untouched, at full quality." : ""), "ok");
 }));
 $("i2pClear").addEventListener("click", () => { imgs.length = 0; refresh(); $("i2pStatus").textContent = ""; });
 $("i2pSize").addEventListener("change", () => { $("i2pOrientRow").hidden = $("i2pSize").value === "fit"; });

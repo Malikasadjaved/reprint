@@ -42,7 +42,7 @@ $("mgGo").addEventListener("click", () => runJob($("mgGo"), $("mgStatus"), async
   }
   const bytes = await out.save({ useObjectStreams: true });
   download(bytes, baseName(items[0].name) + " - merged.pdf");
-  say("Done — " + out.getPageCount() + " pages in one file, " + fmtBytes(bytes.length) + ".");
+  say("Done — " + out.getPageCount() + " pages in one file, " + fmtBytes(bytes.length) + ".", "ok");
   refresh();
 }));
 

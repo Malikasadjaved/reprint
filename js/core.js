@@ -332,16 +332,26 @@ function pageMissing(n, count){
 
 /* ---------------------------- running a job ---------------------------- */
 
-// Disable the button, keep the status line honest, and turn any failure into a
+// Disable the button (with a spinner, never a text swap — several tools set
+// their own label depending on state, and clobbering it on completion would
+// undo that), keep the status line honest, and turn any failure into a
 // sentence rather than a stack trace.
+//
+// `say(text, kind)` — kind is "ok" (green, a finished result), "warn" (amber,
+// stopped short of an error) or omitted (a plain progress line). Errors from
+// a thrown UserError or exception are always styled "err" automatically.
 async function runJob(btn, statusEl, job){
   if (btn.dataset.busy) return;
-  btn.dataset.busy = "1"; btn.disabled = true;
-  if (statusEl) { statusEl.classList.remove("err"); }
-  const say = t => { if (statusEl) statusEl.textContent = t; };
+  btn.dataset.busy = "1"; btn.disabled = true; btn.classList.add("busy");
+  if (statusEl) statusEl.className = "note";
+  const say = (t, kind) => {
+    if (!statusEl) return;
+    statusEl.textContent = (kind === "ok" ? "✓ " : "") + t;
+    statusEl.className = "note" + (kind ? " " + kind : "");
+  };
   try { await job(say); }
-  catch (e) { console.error(e); say(friendly(e)); if (statusEl) statusEl.classList.add("err"); }
-  finally { delete btn.dataset.busy; btn.disabled = false; }
+  catch (e) { console.error(e); say(friendly(e), "err"); }
+  finally { delete btn.dataset.busy; btn.disabled = false; btn.classList.remove("busy"); }
 }
 function setProgress(el, frac){ if (el) el.firstElementChild.style.width = (clamp(frac, 0, 1) * 100) + "%"; }
 
@@ -377,16 +387,81 @@ function route(){
   const want = (location.hash || "").slice(1) || HOME;
   const id = $("tool-" + want) ? want : HOME;
   document.querySelectorAll(".tool").forEach(s => { s.hidden = s.id !== "tool-" + id; });
-  document.querySelectorAll(".toolbar-nav a").forEach(a =>
+  // the specific tool link, wherever it appears (desktop dropdown panel, mobile menu)
+  document.querySelectorAll(".navpanel a, .mobileMenu a:not(.navhome)").forEach(a =>
     a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+  // "All tools" itself, on the home page
+  document.querySelectorAll(".navhome").forEach(a => a.classList.toggle("active", id === HOME));
+  // the group a tool belongs to, e.g. "Pages ▾" stays highlighted while any of
+  // Merge / Delete-add-extract / Crop is open, so people can tell where they are
+  document.querySelectorAll(".navgroup").forEach(g =>
+    g.classList.toggle("active", (g.dataset.tools || "").split(",").includes(id)));
   document.title = id === HOME ? SITE_TITLE
     : $("tool-" + id).querySelector(".tooltitle").textContent + " — free, private, no upload · Reprint";
   // arriving at a tool from a card halfway down the home page should start at its top
   if (routed) window.scrollTo(0, 0);
   routed = true;
+  closeNav();
   window.dispatchEvent(new CustomEvent("reprint:tool", { detail: id }));
 }
 window.addEventListener("hashchange", route);
+
+/* ---------------------------- header dropdowns ----------------------------
+   Desktop: four small group menus ("Printing", "Pages", "Convert", "Shrink").
+   Below 760px the whole toolbar-nav is hidden by CSS and .menuBtn opens
+   .mobileMenu instead — same tools, grouped the same way, as one scrollable
+   sheet rather than four separate small dropdowns (which are fiddly to tap). */
+
+function closeNav(){
+  document.querySelectorAll(".navgroup.open").forEach(g => {
+    g.classList.remove("open"); g.querySelector("button").setAttribute("aria-expanded", "false");
+  });
+  const mm = $("mobileMenu"), mb = $("menuBtn");
+  if (mm && mm.classList.contains("open")) {
+    mm.classList.remove("open"); mm.hidden = true;
+    mb.setAttribute("aria-expanded", "false");
+    $("menuIcon").setAttribute("href", "#i-menu");
+  }
+}
+
+document.querySelectorAll(".navgroup > button").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const group = btn.parentElement, wasOpen = group.classList.contains("open");
+    closeNav();                                       // only one thing open at a time
+    if (!wasOpen) { group.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+  });
+});
+
+if ($("menuBtn")) $("menuBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  const mm = $("mobileMenu"), open = mm.classList.contains("open");
+  closeNav();
+  if (!open) {
+    mm.hidden = false; mm.classList.add("open");
+    $("menuBtn").setAttribute("aria-expanded", "true");
+    $("menuIcon").setAttribute("href", "#i-close");
+  }
+});
+
+// route()'s own closeNav() covers a real navigation, but clicking a link to the
+// page already open fires no hashchange at all — close explicitly on any link click
+document.querySelectorAll(".navpanel a, .mobileMenu a").forEach(a => a.addEventListener("click", closeNav));
+document.addEventListener("click", e => {
+  if (!e.target.closest(".navgroup, .mobileMenu, .menuBtn")) closeNav();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); });
+// a group's own panel links navigating via hashchange already calls closeNav()
+// through route(); this only additionally covers resizing PAST the mobile
+// breakpoint mid-use (e.g. rotating a tablet) — not every resize, which on a
+// phone also fires when the browser's own address bar hides while scrolling,
+// and would otherwise slam the menu shut under the user's thumb
+let wasMobile = matchMedia("(max-width: 759px)").matches;
+window.addEventListener("resize", () => {
+  const isMobile = matchMedia("(max-width: 759px)").matches;
+  if (isMobile !== wasMobile) closeNav();
+  wasMobile = isMobile;
+});
 route();
 
 /* ---------------------------- theme ---------------------------- */
