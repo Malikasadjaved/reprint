@@ -370,18 +370,70 @@ function renderFileList(ul, items, opts){
 
 /* ---------------------------- navigation ---------------------------- */
 
-const DEFAULT_TOOL = "overlay";
+const HOME = "home";
+const SITE_TITLE = "Reprint — print on pre-printed pages, plus private PDF tools";
+let routed = false;
 function route(){
-  const want = (location.hash || "").slice(1) || DEFAULT_TOOL;
-  const id = $("tool-" + want) ? want : DEFAULT_TOOL;
+  const want = (location.hash || "").slice(1) || HOME;
+  const id = $("tool-" + want) ? want : HOME;
   document.querySelectorAll(".tool").forEach(s => { s.hidden = s.id !== "tool-" + id; });
-  document.querySelectorAll(".toolnav a").forEach(a =>
+  document.querySelectorAll(".toolbar-nav a").forEach(a =>
     a.classList.toggle("active", a.getAttribute("href") === "#" + id));
-  const title = $("tool-" + id).querySelector(".tooltitle").textContent;
-  document.title = id === DEFAULT_TOOL
-    ? "Reprint — print on pre-printed pages, plus private PDF tools"
-    : title + " — free, private, no upload · Reprint";
+  document.title = id === HOME ? SITE_TITLE
+    : $("tool-" + id).querySelector(".tooltitle").textContent + " — free, private, no upload · Reprint";
+  // arriving at a tool from a card halfway down the home page should start at its top
+  if (routed) window.scrollTo(0, 0);
+  routed = true;
   window.dispatchEvent(new CustomEvent("reprint:tool", { detail: id }));
 }
 window.addEventListener("hashchange", route);
-document.addEventListener("DOMContentLoaded", route);
+route();
+
+/* ---------------------------- theme ---------------------------- */
+
+// Three states, because "follow my device" is the right default and an override
+// is only occasionally wanted. Stored locally; it never leaves the browser.
+const THEME_KEY = "reprint-theme";
+const THEMES = { system: ["#i-auto", "Theme: follows your device"],
+                 light:  ["#i-sun",  "Theme: always light"],
+                 dark:   ["#i-moon", "Theme: always dark"] };
+let themeMode = "system";
+try { themeMode = localStorage.getItem(THEME_KEY) || "system"; } catch (_) {}
+if (!THEMES[themeMode]) themeMode = "system";
+
+function applyTheme(){
+  const [icon, label] = THEMES[themeMode];
+  const root = document.documentElement;
+  if (themeMode === "system") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", themeMode);
+  const use = $("themeIcon"), btn = $("themeBtn");
+  if (use) use.setAttribute("href", icon);
+  if (btn) { btn.title = label + " — click to change"; btn.setAttribute("aria-label", label); }
+  try { localStorage.setItem(THEME_KEY, themeMode); } catch (_) {}
+}
+applyTheme();
+if ($("themeBtn")) $("themeBtn").addEventListener("click", () => {
+  themeMode = themeMode === "system" ? "light" : themeMode === "light" ? "dark" : "system";
+  applyTheme();
+});
+
+/* ---------------------------- file drop zones ----------------------------
+   The file input lies invisible across the whole zone, so clicking and
+   dropping are the browser's own behaviour. This only adds the highlight
+   while dragging and the name of what was chosen.                        */
+
+document.querySelectorAll(".drop").forEach(zone => {
+  const input = zone.querySelector("input[type=file]");
+  if (!input) return;
+  const picked = zone.nextElementSibling && zone.nextElementSibling.classList.contains("picked")
+    ? zone.nextElementSibling : null;
+  ["dragenter", "dragover"].forEach(t => input.addEventListener(t, () => zone.classList.add("over")));
+  ["dragleave", "drop", "change", "blur"].forEach(t => input.addEventListener(t, () => zone.classList.remove("over")));
+  input.addEventListener("change", () => {
+    if (!picked) return;
+    const f = input.files;
+    picked.textContent = !f || !f.length ? ""
+      : f.length === 1 ? f[0].name + " · " + fmtBytes(f[0].size)
+      : f.length + " files chosen";
+  });
+});

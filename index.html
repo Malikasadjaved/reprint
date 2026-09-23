@@ -6,8 +6,8 @@
 <title>Reprint — print on pre-printed pages, plus private PDF tools</title>
 <meta name="description" content="Add text, images or a second PDF into the blank space of a page you already print, without feeding the paper through twice. Plus merge, split, crop, compress, PDF to JPG and transparent PNG. Free, open source, and your files never leave your browser.">
 <link rel="canonical" href="https://malikasadjaved.github.io/reprint/">
-<meta name="theme-color" content="#2f6f4e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' rx='5' fill='%23fff' stroke='%232f6f4e' stroke-width='4'/%3E%3Crect x='18' y='14' width='28' height='4' rx='2' fill='%23999'/%3E%3Crect x='18' y='22' width='20' height='4' rx='2' fill='%23999'/%3E%3Crect x='16' y='34' width='32' height='18' rx='3' fill='%232f6f4e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2c6a4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' rx='5' fill='%23fff' stroke='%232c6a4b' stroke-width='4'/%3E%3Crect x='18' y='14' width='28' height='4' rx='2' fill='%23999'/%3E%3Crect x='18' y='22' width='20' height='4' rx='2' fill='%23999'/%3E%3Crect x='16' y='34' width='32' height='18' rx='3' fill='%232c6a4b'/%3E%3C/svg%3E">
 
 <!-- Link previews (LinkedIn, WhatsApp, Facebook, X). og:image must be an absolute URL. -->
 <meta property="og:type" content="website">
@@ -46,45 +46,155 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="wrap">
 
-<header>
-  <div class="brand"><b>Reprint</b><span>Free PDF tools that never upload your files</span></div>
-  <nav class="toolnav" aria-label="Tools">
-    <div class="navgroup"><span class="navlabel">Printing</span>
-      <a href="#overlay">Add to a printed page</a>
-      <a href="#duplex">Print both sides</a>
-    </div>
-    <div class="navgroup"><span class="navlabel">Pages</span>
-      <a href="#merge">Merge</a>
-      <a href="#organize">Delete, add &amp; extract</a>
-      <a href="#crop">Crop</a>
-    </div>
-    <div class="navgroup"><span class="navlabel">Convert</span>
-      <a href="#pdf2img">PDF &rarr; JPG</a>
-      <a href="#img2pdf">JPG &rarr; PDF</a>
-      <a href="#transparent">Remove white background</a>
-    </div>
-    <div class="navgroup"><span class="navlabel">Shrink</span>
-      <a href="#compress">Compress</a>
-    </div>
-  </nav>
+<!-- icons, defined once -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3h14v18H5z"/><path d="M8 8h6M8 11h4"/><rect x="8" y="14" width="8" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-overlay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3h14v18H5z"/><path d="M8 7h8M8 10h5"/><rect x="8" y="13.5" width="8" height="5" rx="1"/><path d="M12 15v2M11 16h2"/></symbol>
+  <symbol id="i-duplex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h9v12H4z"/><path d="M11 8h9v12h-9"/><path d="M15.5 12.5 18 10l2.5 2.5"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 3h7v7H4zM13 14h7v7h-7z"/><path d="M11 6.5h4a2 2 0 0 1 2 2V14"/><path d="M14.5 11.5 17 14l2.5-2.5"/></symbol>
+  <symbol id="i-organize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 4h7v7H3zM14 4h7v7h-7zM3 13h7v7H3z"/><path d="M17.5 14v6M14.5 17h6"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 2v16h16"/><path d="M2 6h16v16"/></symbol>
+  <symbol id="i-pdf2img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 3h7v8H4z"/><path d="M13 13h7v8h-7z"/><path d="m13.8 19.5 2-2.2 1.6 1.6 1.3-1.2"/><path d="M11 7h4.5a1.5 1.5 0 0 1 1.5 1.5V11"/><path d="m14.6 9 2.4 2.4L19.4 9"/></symbol>
+  <symbol id="i-img2pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 3h7v8H4z"/><path d="m4.8 9.5 2-2.2 1.6 1.6 1.3-1.2"/><path d="M13 13h7v8h-7z"/><path d="M11 17h-.5"/><path d="M11 7h4.5a1.5 1.5 0 0 1 1.5 1.5V11"/><path d="m14.6 9 2.4 2.4L19.4 9"/></symbol>
+  <symbol id="i-transparent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6V3M9 15h6V9h6M15 21v-6"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3h14v18H5z"/><path d="M9 9h6M12 6v3M9 15h6M12 18v-3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 13h6v6H4zM14 13h6v6h-6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7c0 4.9-7 9.3-7 9.3z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the tool</a>
+
+<header class="head">
+  <div class="shell head-in">
+    <a class="brand" href="#home" aria-label="Reprint home">
+      <span class="mark"><svg><use href="#i-mark"/></svg></span>
+      <b>Reprint</b><span>free PDF tools, nothing uploaded</span>
+    </a>
+    <nav class="toolbar-nav" aria-label="Tools">
+      <a href="#home" title="All tools"><svg class="ico"><use href="#i-home"/></svg>All tools</a>
+      <span class="sep"></span>
+      <a href="#overlay" title="Add to an already-printed page"><svg class="ico"><use href="#i-overlay"/></svg>Printed page</a>
+      <a href="#duplex" title="Print both sides on a one-sided printer"><svg class="ico"><use href="#i-duplex"/></svg>Both sides</a>
+      <span class="sep"></span>
+      <a href="#merge" title="Merge PDFs"><svg class="ico"><use href="#i-merge"/></svg>Merge</a>
+      <a href="#organize" title="Delete, add and extract pages"><svg class="ico"><use href="#i-organize"/></svg>Pages</a>
+      <a href="#crop" title="Crop a PDF page or image"><svg class="ico"><use href="#i-crop"/></svg>Crop</a>
+      <span class="sep"></span>
+      <a href="#pdf2img" title="PDF to JPG or PNG"><svg class="ico"><use href="#i-pdf2img"/></svg>PDF &rarr; JPG</a>
+      <a href="#img2pdf" title="JPG or PNG to PDF"><svg class="ico"><use href="#i-img2pdf"/></svg>JPG &rarr; PDF</a>
+      <a href="#transparent" title="Remove the white background"><svg class="ico"><use href="#i-transparent"/></svg>Transparent</a>
+      <a href="#compress" title="Compress a PDF"><svg class="ico"><use href="#i-compress"/></svg>Compress</a>
+    </nav>
+    <button class="theme" id="themeBtn" title="Theme: follows your device" aria-label="Change theme">
+      <svg><use href="#i-auto" id="themeIcon"/></svg>
+    </button>
+  </div>
 </header>
 
+<main class="shell" id="main">
 <noscript><p class="warn">Reprint runs entirely in your browser, so it needs JavaScript switched on.</p></noscript>
 
+<!-- ======================= HOME ======================= -->
+<section class="tool" id="tool-home">
+  <div class="hero">
+    <span class="eyebrow"><svg class="ico" style="opacity:1"><use href="#i-lock"/></svg> Nothing is uploaded — it all happens on your device</span>
+    <h1 class="tooltitle">Stop feeding the same sheet through the printer twice.</h1>
+    <p>Put new content into the blank space of a page you already print, and print once. Then the
+       rest of the everyday jobs — merge, crop, convert, compress — without sending a single file
+       to anyone's server.</p>
+    <div class="cta">
+      <a class="btn primary big" href="#overlay"><svg class="ico"><use href="#i-overlay"/></svg>Add to a printed page</a>
+      <a class="btn big" href="#duplex"><svg class="ico"><use href="#i-duplex"/></svg>Print both sides</a>
+    </div>
+    <div class="promises">
+      <div class="promise"><svg><use href="#i-lock"/></svg><div><b>Private by design</b><span>Your invoices, contracts and payslips never leave this device.</span></div></div>
+      <div class="promise"><svg><use href="#i-bolt"/></svg><div><b>Nothing to install</b><span>No account, no upload wait. Works offline once loaded.</span></div></div>
+      <div class="promise"><svg><use href="#i-heart"/></svg><div><b>Free and open source</b><span>MIT licensed. Use it at work, or build it into your own product.</span></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h2>Printing</h2><span>the jobs Reprint was built for</span></div>
+    <div class="cards">
+      <a class="card-link" href="#overlay"><span class="tile"><svg><use href="#i-overlay"/></svg></span>
+        <span><b>Add to a printed page</b><p>Drop your content into the blank area of a page you already print. One pass, no re-feeding.</p></span></a>
+      <a class="card-link" href="#duplex"><span class="tile"><svg><use href="#i-duplex"/></svg></span>
+        <span><b>Print both sides</b><p>Front and back files in the right order for a one-sided printer, odd page counts included.</p></span></a>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h2>Pages</h2><span>rearrange without uploading anything</span></div>
+    <div class="cards">
+      <a class="card-link" href="#merge"><span class="tile"><svg><use href="#i-merge"/></svg></span>
+        <span><b>Merge PDFs</b><p>Join two, three or twenty files into one, in the order you choose.</p></span></a>
+      <a class="card-link" href="#organize"><span class="tile"><svg><use href="#i-organize"/></svg></span>
+        <span><b>Delete, add &amp; extract</b><p>Remove or reorder pages, add blank ones, and save any range as its own file.</p></span></a>
+      <a class="card-link" href="#crop"><span class="tile"><svg><use href="#i-crop"/></svg></span>
+        <span><b>Crop</b><p>Trim a page or photo to any size — A5, ID card, or a 35 &times; 45 mm passport photo.</p></span></a>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h2>Convert</h2><span>between PDFs and pictures</span></div>
+    <div class="cards">
+      <a class="card-link" href="#pdf2img"><span class="tile"><svg><use href="#i-pdf2img"/></svg></span>
+        <span><b>PDF to JPG or PNG</b><p>Any pages, up to 600 dpi, each image tagged with its real resolution.</p></span></a>
+      <a class="card-link" href="#img2pdf"><span class="tile"><svg><use href="#i-img2pdf"/></svg></span>
+        <span><b>JPG or PNG to PDF</b><p>Photos and scans into one PDF, at full quality and the right way up.</p></span></a>
+      <a class="card-link" href="#transparent"><span class="tile"><svg><use href="#i-transparent"/></svg></span>
+        <span><b>Remove white background</b><p>InPage, Word or Corel pages into Photoshop — text only, background see-through.</p></span></a>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-head"><h2>Shrink</h2><span>for email and upload limits</span></div>
+    <div class="cards">
+      <a class="card-link" href="#compress"><span class="tile"><svg><use href="#i-compress"/></svg></span>
+        <span><b>Compress a PDF</b><p>Smaller photos inside, text left sharp and still selectable.</p></span></a>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= ADD TO A PRINTED PAGE ======================= -->
-<section class="tool" id="tool-overlay">
+<section class="tool" id="tool-overlay" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Add to an already-printed page</h1>
   <p>Put a second piece of content — an image, a stamp, a signature or another PDF — into the blank
-     area of a page you already print, without feeding the sheet through twice. Drop in both files,
-     drag the content where it belongs, download one PDF, print once.</p>
+     area of a page you already print, without feeding the sheet through twice.</p>
 </div>
 <div class="layout">
   <div>
     <div class="card">
-      <h2>Preview</h2>
+      <h2 class="plain">Preview</h2>
       <div class="stage">
         <div class="sheet" id="sheet">
           <canvas id="baseCanvas" width="600" height="800"></canvas>
@@ -109,17 +219,28 @@
 
   <div>
     <div class="card">
-      <h2>1 &middot; Files</h2>
-      <label for="baseFile">Base page — the sheet already printed (PDF)</label>
-      <input type="file" id="baseFile" accept="application/pdf,.pdf">
+      <h2><span class="step">1</span> Your files</h2>
+      <label for="baseFile">The sheet you already print</label>
+      <div class="drop">
+        <input type="file" id="baseFile" accept="application/pdf,.pdf">
+        <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF</b><span>or drag it here</span></span></div>
+      </div>
+      <p class="picked"></p>
       <div class="gap"></div>
-      <label for="ovFile">Image or PDF to add</label>
-      <input type="file" id="ovFile" accept="application/pdf,.pdf,image/*">
-      <p class="note">JPG, PNG, WebP, GIF, BMP or a PDF. Phone photos come out the right way up.</p>
+      <label for="ovFile">What to add</label>
+      <div class="drop">
+        <input type="file" id="ovFile" accept="application/pdf,.pdf,image/*">
+        <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose an image or PDF</b><span>JPG, PNG, WebP, GIF, BMP</span></span></div>
+      </div>
+      <p class="picked"></p>
     </div>
 
     <div class="card">
-      <h2>2 &middot; Placement</h2>
+      <h2><span class="step">2</span> Placement</h2>
+      <button id="findBlank" class="primary wide">Find the blank area for me</button>
+      <p class="note" id="blankNote">Reprint looks at the page, finds the empty space and drops your
+         content into it. Click again to cycle through the other empty areas it found.</p>
+      <div class="gap"></div>
       <div class="chk"><input type="checkbox" id="enabled" checked><label for="enabled">Add content to this page</label></div>
       <label for="ovPage">Which page of the content</label>
       <select id="ovPage"></select>
@@ -138,9 +259,6 @@
         <div><label for="fopacity">Preview opacity</label>
           <input type="number" id="fopacity" min="10" max="100" step="5" value="100"></div>
       </div>
-      <button id="findBlank" class="wide" style="margin-top:12px">Find the blank area for me</button>
-      <p class="note" id="blankNote">Reprint looks at the page, finds the empty space and drops your
-         content into it. Click again to cycle through the other empty areas it found.</p>
       <div class="presets">
         <button data-p="top">Top half</button><button data-p="bottom">Bottom half</button><button data-p="full">Full page</button>
         <button data-p="tl">Top left</button><button data-p="tr">Top right</button><button data-p="center">Centre</button>
@@ -151,34 +269,34 @@
         <button id="applyAll">Copy to all pages</button>
         <button id="seq">Sequential pages</button>
       </div>
-      <div class="row" style="margin-top:8px">
+      <p class="note">"Sequential" maps content page 1 &rarr; base page 1, 2 &rarr; 2, and so on, reusing this box position.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span> Fine tuning</h2>
+      <div class="row">
         <button id="savePreset">Save this position</button>
         <button id="loadPreset">Load a saved position</button>
         <input type="file" id="presetFile" accept=".json,application/json" class="hidden">
       </div>
       <p class="note" id="presetNote">Printing the same form every month? Save the position once and
          load it next time instead of placing it again. The file is small enough to email to a colleague.</p>
-      <p class="note">"Sequential" maps content page 1 &rarr; base page 1, 2 &rarr; 2, and so on, reusing this box position.</p>
-    </div>
-
-    <div class="card">
-      <h2>3 &middot; Printer offset</h2>
-      <p class="note" style="margin:0 0 10px">If a test print lands a few millimetres off, nudge
-         everything here instead of moving every box. Positive X moves right, positive Y moves up.</p>
+      <div class="gap"></div>
+      <label>Printer offset — if a test print lands a few millimetres off</label>
       <div class="grid2">
-        <div><label for="offx">Offset X (mm)</label><input type="number" id="offx" step="0.1" value="0"></div>
-        <div><label for="offy">Offset Y (mm)</label><input type="number" id="offy" step="0.1" value="0"></div>
+        <div><label for="offx">X (mm)</label><input type="number" id="offx" step="0.1" value="0"></div>
+        <div><label for="offy">Y (mm)</label><input type="number" id="offy" step="0.1" value="0"></div>
       </div>
-      <div class="chk" style="margin:12px 0 0"><input type="checkbox" id="showGrid"><label for="showGrid">Show 10 mm grid in preview</label></div>
+      <div class="chk" style="margin:var(--s3) 0 0"><input type="checkbox" id="showGrid"><label for="showGrid">Show 10 mm grid in preview</label></div>
     </div>
 
     <div class="card">
-      <h2>4 &middot; Export</h2>
-      <button class="primary wide" id="export" disabled>Download merged PDF</button>
-      <button id="ruler" class="wide" disabled style="margin-top:8px">Download alignment test sheet</button>
+      <h2><span class="step">4</span> Export</h2>
+      <button class="primary wide big" id="export" disabled>Download merged PDF</button>
+      <button id="ruler" class="wide" disabled style="margin-top:var(--s2)">Download alignment test sheet</button>
       <p class="note">Print the test sheet on a spare copy of the base page first: it draws a labelled
-         10 mm grid so you can read off the exact coordinates of the blank area and check that your
-         printer is not shifting the image.</p>
+         10 mm grid so you can read off the exact coordinates and check that your printer is not
+         shifting the image.</p>
       <div id="status" class="note" role="status"></div>
     </div>
   </div>
@@ -188,6 +306,7 @@
 <!-- ======================= PRINT BOTH SIDES ======================= -->
 <section class="tool" id="tool-duplex" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Print both sides on a one-sided printer</h1>
   <p>Splits your document into a fronts file and a backs file, already in the right order for your
      printer, so you print the fronts, put the stack back in, and print the backs.</p>
@@ -195,15 +314,18 @@
 <div class="duplex">
   <div>
     <div class="card">
-      <h2>1 &middot; Your document</h2>
-      <label for="dxFile">PDF to print on both sides</label>
-      <input type="file" id="dxFile" accept="application/pdf,.pdf">
+      <h2><span class="step">1</span> Your document</h2>
+      <div class="drop">
+        <input type="file" id="dxFile" accept="application/pdf,.pdf">
+        <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF</b><span>or drag it here</span></span></div>
+      </div>
+      <p class="picked"></p>
       <p class="note" id="dxInfo">Nothing loaded yet.</p>
     </div>
     <div class="card">
-      <h2>2 &middot; Your printer's behaviour</h2>
-      <p class="note" style="margin:0 0 10px">Don't guess these. Run the feed test below once —
-         after that your printer never changes and you can leave them alone forever.</p>
+      <h2><span class="step">2</span> Your printer's behaviour</h2>
+      <p class="note" style="margin:0 0 var(--s3)">Don't guess these. Run the feed test once — after
+         that your printer never changes and you can leave them alone forever.</p>
       <label for="dxOrder">When you put the stack back in, the backs print in</label>
       <select id="dxOrder">
         <option value="reverse">Reverse order &mdash; most printers</option>
@@ -215,19 +337,19 @@
         <option value="long">Long edge &mdash; backs upright, like a book</option>
         <option value="short">Short edge &mdash; backs upside down, like a notepad</option>
       </select>
-      <div class="chk" style="margin:14px 0 0"><input type="checkbox" id="dxCombined"><label for="dxCombined">Also give me one combined file</label></div>
+      <div class="chk" style="margin:var(--s4) 0 0"><input type="checkbox" id="dxCombined"><label for="dxCombined">Also give me one combined file</label></div>
       <p class="note">Fronts first, then backs, in one PDF &mdash; if you would rather print page ranges than open two files.</p>
     </div>
     <div class="card">
-      <h2>3 &middot; Get the files</h2>
-      <button class="primary wide" id="dxGo" disabled>Split into front and back files</button>
-      <button id="dxTest" class="wide" style="margin-top:8px">Download 2-page feed test</button>
+      <h2><span class="step">3</span> Get the files</h2>
+      <button class="primary wide big" id="dxGo" disabled>Split into front and back files</button>
+      <button id="dxTest" class="wide" style="margin-top:var(--s2)">Download 2-page feed test</button>
       <div id="dxStatus" class="note" role="status"></div>
     </div>
   </div>
   <div>
     <div class="card">
-      <h2>How to print it</h2>
+      <h2 class="plain">How to print it</h2>
       <ol class="steps big">
         <li><b>Load a PDF</b> on the left. Reprint splits it into a <i>fronts</i> file and a
             <i>backs</i> file, already in the right order for your printer.</li>
@@ -235,8 +357,8 @@
         <li><b>Put that stack straight back into the paper tray</b>, flipped over. Keep it in the order it came out.</li>
         <li><b>Print the backs file.</b> Done &mdash; every sheet now has the right page on its back.</li>
       </ol>
-      <div class="warn" style="margin-top:14px">Always test with 4 sheets of scrap paper before running
-        200 pages. Printers differ, and one wrong setting means the whole job comes out upside down.</div>
+      <div class="warn" style="margin-top:var(--s4)">Always test with 4 sheets of scrap paper before
+        running 200 pages. Printers differ, and one wrong setting means the whole job comes out upside down.</div>
       <details>
         <summary>First time? Do the feed test — it takes one sheet</summary>
         <p>Click <b>Download 2-page feed test</b> and print <b>only page 1</b>. It comes out with a big
@@ -271,22 +393,25 @@
 <!-- ======================= MERGE ======================= -->
 <section class="tool" id="tool-merge" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Merge PDFs</h1>
   <p>Combine two, three, four or as many PDFs as you like into one file, in the order you choose.</p>
 </div>
 <div class="narrow">
   <div class="card">
-    <h2>1 &middot; Choose the PDFs</h2>
-    <label for="mgFile">Pick several at once, or add them one at a time</label>
-    <input type="file" id="mgFile" accept="application/pdf,.pdf" multiple>
+    <h2><span class="step">1</span> Choose the PDFs</h2>
+    <div class="drop">
+      <input type="file" id="mgFile" accept="application/pdf,.pdf" multiple>
+      <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose PDFs</b><span>several at once, or add them one at a time</span></span></div>
+    </div>
     <div class="empty" id="mgEmpty">No files yet.</div>
     <ul class="filelist" id="mgList"></ul>
     <p class="note">The merged file follows this list from top to bottom. Use the arrows to change the order.</p>
   </div>
   <div class="card">
-    <h2>2 &middot; Merge</h2>
-    <button class="primary wide" id="mgGo" disabled>Add at least 2 PDFs</button>
-    <div class="row" style="margin-top:8px"><button id="mgClear">Start again</button></div>
+    <h2><span class="step">2</span> Merge</h2>
+    <button class="primary wide big" id="mgGo" disabled>Add at least 2 PDFs</button>
+    <div class="row" style="margin-top:var(--s2)"><button id="mgClear">Start again</button></div>
     <div id="mgStatus" class="note" role="status"></div>
   </div>
 </div>
@@ -295,62 +420,70 @@
 <!-- ======================= ORGANISE ======================= -->
 <section class="tool" id="tool-organize" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Delete, add &amp; extract pages</h1>
   <p>Remove pages, add blank pages or pages from another PDF, put them in a new order, rotate them —
      and save any pages you choose as a separate file.</p>
 </div>
-<div class="card" style="margin-top:18px">
-  <label for="orgFile">Open a PDF</label>
-  <input type="file" id="orgFile" accept="application/pdf,.pdf">
-  <input type="file" id="orgInsertFile" accept="application/pdf,.pdf" class="hidden">
-  <div class="empty" id="orgEmpty">Open a PDF to see its pages here.</div>
-  <div id="orgTools" hidden>
-    <div class="gap"></div>
-    <div class="toolbar">
-      <button id="orgAll">Select all</button>
-      <span class="sep"></span>
-      <button id="orgDelete">Delete selected</button>
-      <button id="orgRotate">Rotate &#8635;</button>
-      <button id="orgLeft">&larr; Move</button>
-      <button id="orgRight">Move &rarr;</button>
-      <span class="sep"></span>
-      <button id="orgBlank">Add a blank page</button>
-      <button id="orgInsertBtn">Add pages from another PDF</button>
+<div class="narrow" style="max-width:none">
+  <div class="card">
+    <h2><span class="step">1</span> Open a PDF</h2>
+    <div class="drop">
+      <input type="file" id="orgFile" accept="application/pdf,.pdf">
+      <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF</b><span>or drag it here</span></span></div>
     </div>
-    <p class="note">Click pages to select them; hold <code>Shift</code> to select a run. New pages go in
-       after the last selected page, or at the end. <span id="orgCount"></span></p>
-    <div class="thumbs" id="orgGrid"></div>
-  </div>
-</div>
-<div class="card">
-  <h2>Save</h2>
-  <div class="grid2">
-    <div>
-      <label for="orgRange">Pages to save as a new PDF</label>
-      <input type="text" id="orgRange" placeholder="e.g. 1-3, 7, 10-12">
-      <p class="note">Page numbers as shown above. <code>5-</code> means page 5 to the end.</p>
+    <p class="picked"></p>
+    <input type="file" id="orgInsertFile" accept="application/pdf,.pdf" class="hidden">
+    <div class="empty" id="orgEmpty">Open a PDF to see its pages here.</div>
+    <div id="orgTools" hidden>
+      <div class="gap"></div>
+      <div class="toolbar">
+        <button id="orgAll">Select all</button>
+        <span class="sep"></span>
+        <button id="orgDelete">Delete selected</button>
+        <button id="orgRotate">Rotate &#8635;</button>
+        <button id="orgLeft">&larr; Move</button>
+        <button id="orgRight">Move &rarr;</button>
+        <span class="sep"></span>
+        <button id="orgBlank">Add a blank page</button>
+        <button id="orgInsertBtn">Add pages from another PDF</button>
+      </div>
+      <p class="note">Click pages to select them; hold <code>Shift</code> to select a run. New pages go in
+         after the last selected page, or at the end. <span id="orgCount"></span></p>
+      <div class="thumbs" id="orgGrid"></div>
     </div>
-    <div style="align-self:start;padding-top:19px"><button class="primary wide" id="orgSaveRange">Save these pages</button></div>
   </div>
-  <div class="row" style="margin-top:6px">
-    <button id="orgSaveSel" disabled>Save selected pages</button>
-    <button id="orgSplit">Split into one PDF per page</button>
-    <button id="orgSaveAll">Download the whole edited PDF</button>
+  <div class="card">
+    <h2><span class="step">2</span> Save</h2>
+    <div class="grid2">
+      <div>
+        <label for="orgRange">Pages to save as a new PDF</label>
+        <input type="text" id="orgRange" placeholder="e.g. 1-3, 7, 10-12">
+        <p class="note">Page numbers as shown above. <code>5-</code> means page 5 to the end.</p>
+      </div>
+      <div style="align-self:start;padding-top:21px"><button class="primary wide" id="orgSaveRange">Save these pages</button></div>
+    </div>
+    <div class="row" style="margin-top:var(--s2)">
+      <button id="orgSaveSel" disabled>Save selected pages</button>
+      <button id="orgSplit">Split into one PDF per page</button>
+      <button id="orgSaveAll">Download the whole edited PDF</button>
+    </div>
+    <div id="orgStatus" class="note" role="status"></div>
   </div>
-  <div id="orgStatus" class="note" role="status"></div>
 </div>
 </section>
 
 <!-- ======================= CROP ======================= -->
 <section class="tool" id="tool-crop" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Crop a PDF page or an image</h1>
   <p>Cut a page or picture down to exactly the part you want, to any size — including standard sizes
      like A5, ID card or a 35 &times; 45 mm passport photo.</p>
 </div>
 <div class="layout">
   <div class="card">
-    <h2>Preview</h2>
+    <h2 class="plain">Preview</h2>
     <div class="stage">
       <div class="sheet cropsheet" id="crSheet">
         <canvas id="crCanvas" width="10" height="10"></canvas>
@@ -369,12 +502,15 @@
   </div>
   <div>
     <div class="card">
-      <h2>1 &middot; File</h2>
-      <label for="crFile">A PDF, or a JPG / PNG image</label>
-      <input type="file" id="crFile" accept="application/pdf,.pdf,image/*">
+      <h2><span class="step">1</span> Your file</h2>
+      <div class="drop">
+        <input type="file" id="crFile" accept="application/pdf,.pdf,image/*">
+        <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF or image</b><span>or drag it here</span></span></div>
+      </div>
+      <p class="picked"></p>
     </div>
     <div class="card">
-      <h2>2 &middot; Size &amp; shape</h2>
+      <h2><span class="step">2</span> Size &amp; shape</h2>
       <div id="crPdfOnly" hidden>
         <label for="crSize">Exact paper size</label>
         <select id="crSize">
@@ -387,7 +523,7 @@
           <option value="id">ID card (85.6 &times; 54 mm)</option>
           <option value="passport">Passport photo (35 &times; 45 mm)</option>
         </select>
-        <div class="chk" style="margin:8px 0 12px"><input type="checkbox" id="crLandscape"><label for="crLandscape">Landscape</label></div>
+        <div class="chk" style="margin:var(--s2) 0 var(--s3)"><input type="checkbox" id="crLandscape"><label for="crLandscape">Landscape</label></div>
       </div>
       <label for="crRatio">Shape</label>
       <select id="crRatio">
@@ -408,13 +544,13 @@
         <div><label for="crH">Height (<span class="crUnit">mm</span>)</label><input type="number" id="crH" step="1"></div>
       </div>
       <p class="note" id="crResult"></p>
-      <div class="chk" style="margin:10px 0 0"><input type="checkbox" id="crAll" checked><label for="crAll">Crop every page the same way</label></div>
+      <div class="chk" style="margin:var(--s3) 0 0"><input type="checkbox" id="crAll" checked><label for="crAll">Crop every page the same way</label></div>
       <p class="note">Untick to crop pages one by one; only the pages you adjust are cropped.</p>
-      <button id="crReset" style="margin-top:6px">Reset</button>
+      <button id="crReset" style="margin-top:var(--s2)">Reset</button>
     </div>
     <div class="card">
-      <h2>3 &middot; Save</h2>
-      <button class="primary wide" id="crGo" disabled>Download cropped file</button>
+      <h2><span class="step">3</span> Save</h2>
+      <button class="primary wide big" id="crGo" disabled>Download cropped file</button>
       <p class="note">For PDFs, cropping hides everything outside the box but does not erase it — the
          hidden part is still inside the file. Don't rely on cropping to remove private information.</p>
       <div id="crStatus" class="note" role="status"></div>
@@ -426,18 +562,22 @@
 <!-- ======================= PDF TO IMAGES ======================= -->
 <section class="tool" id="tool-pdf2img" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">PDF to JPG or PNG</h1>
   <p>Turn every page — or just the pages you pick — into an image.</p>
 </div>
 <div class="narrow">
   <div class="card">
-    <h2>1 &middot; Your PDF</h2>
-    <label for="p2iFile">Choose a PDF</label>
-    <input type="file" id="p2iFile" accept="application/pdf,.pdf">
+    <h2><span class="step">1</span> Your PDF</h2>
+    <div class="drop">
+      <input type="file" id="p2iFile" accept="application/pdf,.pdf">
+      <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF</b><span>or drag it here</span></span></div>
+    </div>
+    <p class="picked"></p>
     <p class="note" id="p2iInfo"></p>
   </div>
   <div class="card">
-    <h2>2 &middot; Options</h2>
+    <h2><span class="step">2</span> Options</h2>
     <div class="grid3">
       <div><label for="p2iFormat">Format</label>
         <select id="p2iFormat"><option value="jpg">JPG — smaller</option><option value="png">PNG — sharpest</option></select></div>
@@ -456,8 +596,8 @@
     <input type="text" id="p2iRange" placeholder="All pages — or e.g. 1-3, 7">
   </div>
   <div class="card">
-    <h2>3 &middot; Convert</h2>
-    <button class="primary wide" id="p2iGo" disabled>Convert to images</button>
+    <h2><span class="step">3</span> Convert</h2>
+    <button class="primary wide big" id="p2iGo" disabled>Convert to images</button>
     <div class="progress" id="p2iProgress" hidden><i></i></div>
     <div id="p2iStatus" class="note" role="status"></div>
     <p class="note">One page downloads as an image; several arrive together in one ZIP file.</p>
@@ -468,20 +608,23 @@
 <!-- ======================= IMAGES TO PDF ======================= -->
 <section class="tool" id="tool-img2pdf" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">JPG or PNG to PDF</h1>
   <p>Turn photos, scans and screenshots into one PDF, one image per page. JPG and PNG files go in
      untouched, at full quality; phone photos come out the right way up.</p>
 </div>
 <div class="narrow">
   <div class="card">
-    <h2>1 &middot; Choose images</h2>
-    <label for="i2pFile">JPG, PNG, WebP, GIF, BMP</label>
-    <input type="file" id="i2pFile" accept="image/*" multiple>
+    <h2><span class="step">1</span> Choose images</h2>
+    <div class="drop">
+      <input type="file" id="i2pFile" accept="image/*" multiple>
+      <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose images</b><span>JPG, PNG, WebP, GIF, BMP — several at once</span></span></div>
+    </div>
     <div class="empty" id="i2pEmpty">No images yet.</div>
     <ul class="filelist" id="i2pList"></ul>
   </div>
   <div class="card">
-    <h2>2 &middot; Page layout</h2>
+    <h2><span class="step">2</span> Page layout</h2>
     <div class="grid3">
       <div><label for="i2pSize">Page size</label>
         <select id="i2pSize">
@@ -496,9 +639,9 @@
     </div>
   </div>
   <div class="card">
-    <h2>3 &middot; Create</h2>
-    <button class="primary wide" id="i2pGo" disabled>Add some images first</button>
-    <div class="row" style="margin-top:8px"><button id="i2pClear">Start again</button></div>
+    <h2><span class="step">3</span> Create</h2>
+    <button class="primary wide big" id="i2pGo" disabled>Add some images first</button>
+    <div class="row" style="margin-top:var(--s2)"><button id="i2pClear">Start again</button></div>
     <div id="i2pStatus" class="note" role="status"></div>
   </div>
 </div>
@@ -507,6 +650,7 @@
 <!-- ======================= TRANSPARENT PNG ======================= -->
 <section class="tool" id="tool-transparent" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Remove the white background</h1>
   <p>Made a page in InPage, Word or Corel? Export it as a PDF, drop it here, and get a PNG with a
      see-through background — only the text and artwork, ready to place in Photoshop, Canva or a
@@ -515,13 +659,16 @@
 <div class="side">
   <div>
     <div class="card">
-      <h2>1 &middot; Your file</h2>
-      <label for="tpFile">A PDF, or a JPG / PNG on a white background</label>
-      <input type="file" id="tpFile" accept="application/pdf,.pdf,image/*">
+      <h2><span class="step">1</span> Your file</h2>
+      <div class="drop">
+        <input type="file" id="tpFile" accept="application/pdf,.pdf,image/*">
+        <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF or image</b><span>on a white background</span></span></div>
+      </div>
+      <p class="picked"></p>
       <p class="note" id="tpInfo"></p>
     </div>
     <div class="card">
-      <h2>2 &middot; Options</h2>
+      <h2><span class="step">2</span> Options</h2>
       <div id="tpPdfOnly" hidden>
         <label for="tpDpi">Resolution</label>
         <select id="tpDpi">
@@ -541,15 +688,15 @@
          only for a scan or photo of paper that isn't pure white.</p>
     </div>
     <div class="card">
-      <h2>3 &middot; Save</h2>
-      <button class="primary wide" id="tpGo" disabled>Download transparent PNG</button>
+      <h2><span class="step">3</span> Save</h2>
+      <button class="primary wide big" id="tpGo" disabled>Download transparent PNG</button>
       <div class="progress" id="tpProgress" hidden><i></i></div>
       <div id="tpStatus" class="note" role="status"></div>
       <p class="note">The PNG carries its resolution, so Photoshop places it at the right size.</p>
     </div>
   </div>
   <div class="card">
-    <h2>Preview</h2>
+    <h2 class="plain">Preview</h2>
     <div class="checker" id="tpPreview"><span class="note">Your result appears here.</span></div>
     <p class="note" id="tpPreviewNote"></p>
   </div>
@@ -559,47 +706,51 @@
 <!-- ======================= COMPRESS ======================= -->
 <section class="tool" id="tool-compress" hidden>
 <div class="toolhead">
+  <a class="backlink" href="#home"><svg><use href="#i-back"/></svg>All tools</a>
   <h1 class="tooltitle">Compress a PDF</h1>
   <p>Make a large PDF smaller so it fits an email or an upload limit. Most big PDFs are big because of
      the photos or scans inside them, and those are what get shrunk — the text stays sharp and selectable.</p>
 </div>
 <div class="narrow">
   <div class="card">
-    <h2>1 &middot; Your PDF</h2>
-    <label for="cpFile">Choose a PDF</label>
-    <input type="file" id="cpFile" accept="application/pdf,.pdf">
+    <h2><span class="step">1</span> Your PDF</h2>
+    <div class="drop">
+      <input type="file" id="cpFile" accept="application/pdf,.pdf">
+      <div class="drop-in"><svg><use href="#i-upload"/></svg><span><b>Choose a PDF</b><span>or drag it here</span></span></div>
+    </div>
+    <p class="picked"></p>
     <p class="note" id="cpInfo"></p>
   </div>
   <div class="card">
-    <h2>2 &middot; How much</h2>
+    <h2><span class="step">2</span> How much</h2>
     <label for="cpLevel">Compression</label>
     <select id="cpLevel">
       <option value="light">Light — photos stay close to the original</option>
       <option value="balanced" selected>Balanced — recommended</option>
       <option value="strong">Strong — smallest, photos visibly softer</option>
     </select>
-    <div class="chk" style="margin:12px 0 0"><input type="checkbox" id="cpRaster"><label for="cpRaster">Maximum: turn every page into an image</label></div>
+    <div class="chk" style="margin:var(--s4) 0 0"><input type="checkbox" id="cpRaster"><label for="cpRaster">Maximum: turn every page into an image</label></div>
     <div class="warn" id="cpRasterWarn" hidden>This gives the smallest file, but the text stops being text: you
       will no longer be able to select, copy or search it, and links stop working. Use it only for scans
       or when a size limit leaves no other choice.</div>
   </div>
   <div class="card">
-    <h2>3 &middot; Compress</h2>
-    <button class="primary wide" id="cpGo" disabled>Compress</button>
+    <h2><span class="step">3</span> Compress</h2>
+    <button class="primary wide big" id="cpGo" disabled>Compress</button>
     <div class="progress" id="cpProgress" hidden><i></i></div>
     <div id="cpStatus" class="note" role="status"></div>
     <div class="result" id="cpResult" hidden>
       <div id="cpResultText"></div>
-      <button class="primary" id="cpDownload" style="margin-top:10px">Download compressed PDF</button>
+      <button class="primary" id="cpDownload" style="margin-top:var(--s3)">Download compressed PDF</button>
     </div>
   </div>
 </div>
 </section>
+</main>
 
-<footer>
-  Reprint &middot; free and <a href="https://github.com/Malikasadjaved/reprint">open source</a> (MIT)
-  &middot; everything happens in your browser &middot; your files never leave this device.
+<footer class="shell">
+  <span>Reprint &middot; free and <a href="https://github.com/Malikasadjaved/reprint">open source</a> (MIT)</span>
+  <span>Everything happens in your browser <span class="dot">&middot;</span> your files never leave this device</span>
 </footer>
-</div>
 </body>
 </html>

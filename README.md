@@ -25,8 +25,12 @@ Reprint started with one everyday office problem, and grew a full set of PDF too
 ## For everyone: the simplest possible way to use this
 
 **You don't need to install anything or understand anything technical.** Open the link above (or
-double-click `index.html`), pick a tool from the row of buttons at the top, and follow the numbered
-steps on the page. Every tool works the same way: **choose your file → pick options → download.**
+double-click `index.html`). The first page lists every tool as a card — click the one you want, or
+use the bar along the top to switch at any time. Each tool then walks you through numbered steps,
+and they all work the same way: **choose your file → pick options → download.**
+
+The round button at the top right switches between light and dark; by default it follows your
+device.
 
 ### Add something to a page you already print
 

@@ -268,9 +268,11 @@ $("findBlank").addEventListener("click", async () => {
   state.candidates.i = (state.candidates.i + 1) % list.length;
   const a = list[state.candidates.i];
 
-  // fit the content's own proportions inside the empty area, centred
+  // Fit the content inside the empty area, centred — but never blow it up past its
+  // own size: a small stamp dropped into a half-empty page should arrive stamp-sized,
+  // not stretched across the sheet. Drag a corner to enlarge it deliberately.
   const ov = state.ovSizes[p.ovPage] || { w: a.w, h: a.h };
-  const s = Math.min(a.w / ov.w, a.h / ov.h);
+  const s = Math.min(a.w / ov.w, a.h / ov.h, 1);
   p.w = ov.w * s; p.h = ov.h * s;
   p.x = a.x + (a.w - p.w) / 2;
   p.y = a.y + (a.h - p.h) / 2;
