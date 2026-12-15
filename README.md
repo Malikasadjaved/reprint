@@ -16,16 +16,15 @@ Reprint started with one everyday office problem, and grew a full set of PDF too
 
 - Runs entirely in your browser — **no server, no upload, no account**. Your documents never leave
   your computer.
-- No installation, no build step. It's one folder: open `index.html` from a USB stick if you like.
+- No installation and no account.
 - Millimetre-accurate, and every operation is verified against the PDF's own coordinate space.
-- Free and MIT licensed, forever.
+- Free to use. The source code is proprietary — see [License](#license).
 
 ---
 
 ## For everyone: the simplest possible way to use this
 
-**You don't need to install anything or understand anything technical.** Open the link above (or
-double-click `index.html`). The first page lists every tool as a card — click the one you want, or
+**You don't need to install anything or understand anything technical.** Open the link above. The first page lists every tool as a card — click the one you want, or
 use the bar along the top to switch at any time. Each tool then walks you through numbered steps,
 and they all work the same way: **choose your file → pick options → download.**
 
@@ -146,15 +145,40 @@ actually placed into, and says so on screen. Trust the numbers, not the orientat
 
 ---
 
-## Put your own copy online
+## Deploying (Cloudflare Pages)
 
-**GitHub Pages:** fork this repository, then Settings → Pages → deploy from the `main` branch.
-That's the whole deployment — no build step, nothing to configure.
+This repository is the private source. Visitors never get it: Cloudflare runs `npm run build`,
+which writes the public site into `dist/` — the nine scripts in `js/` joined into **one obfuscated
+file**, plus minified HTML and CSS — and serves only that folder.
+
+**One-time setup**
+
+1. Make this GitHub repository **private** (Settings → General → Danger Zone → Change visibility).
+   Turn off GitHub Pages too (Settings → Pages), so the readable source isn't published there.
+2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, authorise
+   GitHub and pick this repository.
+3. Build settings:
+   - Production branch: `main`
+   - Framework preset: `None`
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+4. Under **Environment variables** add:
+   - `SITE_URL` = your site address, e.g. `https://reprint.pages.dev/`
+   - `DOMAIN_LOCK` = the host name(s) it may run on, comma-separated, e.g.
+     `reprint.pages.dev,www.yourdomain.com`. Copied onto any other website, the script refuses to
+     run. Add every domain you use, or the site goes blank there.
+5. **Save and Deploy.** From then on every push to `main` redeploys by itself.
+
+**Try a build locally:** `npm install`, then `npm run build` and `npm run preview`. Leave
+`DOMAIN_LOCK` unset locally, otherwise the preview on `localhost` stays blank.
+
+`_headers` sets security headers on Cloudflare, including one that stops other sites from showing
+Reprint inside a frame.
 
 **Get it into Google search** (for the live site; free, adds no tracking to the page):
 
 1. Go to [Google Search Console](https://search.google.com/search-console), *Add property*, choose
-   **URL prefix**, and enter your site address, e.g. `https://yourname.github.io/reprint/`.
+   **URL prefix**, and enter your site address, e.g. `https://reprint.pages.dev/`.
 2. Choose the **HTML tag** method. Paste the `<meta name="google-site-verification" …>` tag it gives
    you into `index.html`, where the comment marks the spot, and push. Click *Verify*.
 3. In *Sitemaps*, submit `sitemap.xml`.
@@ -173,10 +197,9 @@ point the `src` attributes (and `workerSrc` in `js/core.js`) at the local copies
 
 ## Ideas for what to add next
 
-Every item below is an open issue with the reasoning and a starting point written out. Pick any one —
-pull requests very welcome.
+Every item below is an open issue with the reasoning and a starting point written out.
 
-**Good first issues**
+**Smaller pieces**
 
 - [#2 Accept files by drag-and-drop](https://github.com/Malikasadjaved/reprint/issues/2) — file boxes
   already accept a dropped file natively; dropping anywhere on the page would be nicer still.
@@ -268,25 +291,12 @@ almost nothing. Verified against Python's `zipfile`, including UTF-8 (Urdu) file
 - Very large files are limited by your device's memory, especially on phones.
 - Reprint cannot know your printer's feed behaviour — that's what the feed test is for.
 
-## Contributing
-
-Issues and pull requests are welcome, including from people who are not programmers: a clear bug
-report saying which printer did what is genuinely useful, and so is a translation.
-
-**[CONTRIBUTING.md](CONTRIBUTING.md)** covers what Reprint is trying to be, how to set up (clone it
-and open the file — that's all), and how to verify a change properly. Start with the
-[good first issues](https://github.com/Malikasadjaved/reprint/labels/good%20first%20issue).
-
-One convention worth knowing before you touch anything: page-ordering and placement logic is verified
-by building documents whose pages are labelled with their own number, running the operation, and
-reading the labels back out of the result — not by eye. A duplex bug is invisible until someone has
-wasted 200 sheets of paper.
-
 ## Author
 
 **Malik Asad Javed** — <malik.asad1x@gmail.com>
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Use it, change it, sell it, ship it inside your own product. No
-permission needed and no attribution demanded.
+Proprietary — © 2026 Malik Asad Javed, all rights reserved. See [LICENSE](LICENSE). Using the
+hosted website is free; copying, modifying, redistributing or re-hosting the code is not permitted
+without written permission.
